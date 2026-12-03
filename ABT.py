@@ -20,7 +20,13 @@ def main():
             return 0
         ok, passos = sintatico.analisar(texto)
         (a.saida / "passos_analise_sintatica.txt").write_text(
-            "\n".join(passos) + "\n", encoding="utf-8")
+            "ANÁLISE SINTÁTICA LL(1) - G2\n"
+            "Topo da pilha à esquerda; $ indica fim da entrada.\n"
+            "Cada passo registra o estado antes da ação.\n\n" +
+            "\n\n".join(
+                f"Passo {n}\nPilha:    {pilha}\nEntrada:  {fita}\nConsulta: {consulta}\nAção:     {acao}"
+                for n, pilha, fita, consulta, acao in (p.split("\t") for p in passos[1:])
+            ) + "\n\nResultado: " + ("CORRETO" if ok else "INCORRETO") + "\n", encoding="utf-8")
         print("Código sintaticamente correto." if ok else "Código sintaticamente incorreto. " + passos[-1].split("\t")[-1])
         return 0 if ok else 1
     except (ValueError, OSError) as e:

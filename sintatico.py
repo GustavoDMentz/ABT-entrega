@@ -146,7 +146,7 @@ def analisar(texto):
             consulta = f"M[{topo},{atual}]"
             cel = gram.M.get((topo, atual), [])
             if len(cel) != 1:
-                acao = "ERRO: célula vazia ou conflito"
+                acao = f"ERRO: {consulta} sem produção única; encontrado {atual}"
             else:
                 n = cel[0][0]
                 pilha.pop()

@@ -70,18 +70,36 @@ def analisar(texto):
             pos = fim
     return tokens
 
+def tabela(cabecalho, registros):
+    linhas = [list(map(str, cabecalho))]
+    linhas += [list(map(str, r)) for r in registros]
+    larguras = [max(len(r[i]) for r in linhas) for i in range(len(cabecalho))]
+    def formatar(r):
+        return " | ".join(c.ljust(w) for c, w in zip(r, larguras)).rstrip()
+    return [formatar(linhas[0]), "-+-".join("-"*w for w in larguras)] + [
+        formatar(r) for r in linhas[1:]]
+
 def exportar(tokens, pasta):
-    linhas = ["Token\tLexema\tRegex\tLinha\tColuna"]
-    linhas += ["\t".join(map(str,t)) for t in tokens]
-    linhas += ["", "Identificadores", "Nome\tLinhas"]
+    linhas = ["ANÁLISE LÉXICA", f"Total de tokens: {len(tokens)}", "", "1. TABELA DE TOKENS"]
+    linhas += tabela(["Nº", "Token", "Lexema", "Expressão regular", "Linha", "Coluna"],
+                     [(i, tipo, lexema.replace("\t", "\\t"), regex, linha, coluna)
+                      for i, (tipo, lexema, regex, linha, coluna) in enumerate(tokens, 1)])
     nomes, numeros = {}, {}
-    for tipo, lexema, _, linha, _ in tokens:
-        if tipo == "id": nomes.setdefault(lexema, []).append(str(linha))
+    for i, (tipo, lexema, _, linha, coluna) in enumerate(tokens):
+        local = f"{linha}:{coluna}"
+        if tipo == "id":
+            dados = nomes.setdefault(lexema, [[], []])
+            define = ((i+1 < len(tokens) and tokens[i+1][0] == "=")
+                      or (i > 0 and tokens[i-1][0] == "cada"))
+            dados[0 if define else 1].append(local)
         if tipo == "num": numeros.setdefault(lexema, []).append(str(linha))
-    linhas += [nome + "\t" + ", ".join(locais) for nome, locais in nomes.items()]
-    linhas += ["", "Números", "Literal\tCategoria\tLinhas\tQuantidade"]
-    linhas += [n + "\t" + ("real" if "." in n else "inteiro") + "\t" +
-               ", ".join(locais) + "\t" + str(len(locais)) for n, locais in numeros.items()]
+    linhas += ["", "2. TABELA DE SÍMBOLOS: IDENTIFICADORES"]
+    linhas += tabela(["Nome", "Definições (linha:coluna)", "Usos (linha:coluna)"],
+                     [(n, ", ".join(d) or "-", ", ".join(u) or "-") for n, (d,u) in nomes.items()])
+    linhas += ["", "3. TABELA DE SÍMBOLOS: NÚMEROS"]
+    linhas += tabela(["Literal", "Categoria", "Linhas", "Quantidade"],
+                     [(n, "real" if "." in n else "inteiro", ", ".join(l), len(l))
+                      for n,l in numeros.items()])
     (pasta/"tokens_simbolos.txt").write_text("\n".join(linhas)+"\n", encoding="utf-8")
     normal = {}
     for tipo, _, _, linha, _ in tokens:

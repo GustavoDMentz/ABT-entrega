@@ -57,10 +57,12 @@ class Teste(unittest.TestCase):
                                       cwd=p, capture_output=True, text=True)
             self.assertEqual(0, executar("lexico", fonte).returncode)
             self.assertTrue((p / "tokens_simbolos.txt").exists())
+            self.assertIn("TABELA DE SÍMBOLOS: NÚMEROS", (p / "tokens_simbolos.txt").read_text(encoding="utf-8"))
             self.assertFalse((p / "passos_analise_sintatica.txt").exists())
             normal = p / "codigo_normalizado.txt"
             self.assertEqual(0, executar("sintatico", normal).returncode)
             self.assertTrue((p / "passos_analise_sintatica.txt").exists())
+            self.assertIn("Resultado: CORRETO", (p / "passos_analise_sintatica.txt").read_text(encoding="utf-8"))
             normal.write_text("id = num + * num", encoding="utf-8")
             self.assertEqual(1, executar("sintatico", normal).returncode)
 
